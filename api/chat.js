@@ -1,5 +1,7 @@
 const { SYSTEM } = require('../persona.js')
+const { tidyAnswer } = require('../lib/answer.js')
 
+// groq does the thinking. we just keep the ghost in character.
 module.exports = async function handler(request, response) {
   if (request.method !== 'POST') {
     response.setHeader('Allow', 'POST')
@@ -43,7 +45,7 @@ module.exports = async function handler(request, response) {
       return response.status(502).json({ error: 'Groq request failed' })
     }
 
-    return response.status(200).json({ message: answer || 'No answer' })
+    return response.status(200).json({ message: tidyAnswer(answer || '...') })
   } catch {
     return response.status(502).json({ error: 'Could not reach Groq' })
   }

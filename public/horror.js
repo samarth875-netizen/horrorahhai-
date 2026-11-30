@@ -1,6 +1,6 @@
-// the answer is painted into the calculator's own lcd texture, so it is
-// part of the model: it moves, rotates and zooms with it, perfectly aligned.
-// the model itself is ready-made; this file only loads it and paints text.
+// painting the answer straight onto the model's lcd texture.
+// that way it stays glued to the screen when you spin the thing around.
+// the calculator itself is a ready-made model - i only draw on it.
 
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
@@ -15,7 +15,7 @@ document.getElementById('view').appendChild(renderer.domElement)
 
 const scene = new THREE.Scene()
 const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 100)
-camera.position.set(4, 3.2, 6.2)
+camera.position.set(4, 3.2, 6.2) // eyeballed until the whole thing fit
 scene.add(new THREE.AmbientLight(0xffffff, 1.1))
 const sun = new THREE.DirectionalLight(0xffffff, 1.6)
 sun.position.set(3, 6, 4)
@@ -24,19 +24,19 @@ scene.add(sun)
 const controls = new OrbitControls(camera, renderer.domElement)
 controls.target.set(0, 0.3, -0.4)
 controls.enableDamping = true
-// no auto-rotate: only the user moves it
+// tried auto-rotate once, looked cheap. never again.
 
-// live screen: a canvas holding the original texture + our text
+// live screen: original texture + whatever was asked
 const canvas = document.createElement('canvas')
 canvas.width = canvas.height = 2048
 const ctx = canvas.getContext('2d')
 const screenTex = new THREE.CanvasTexture(canvas)
-screenTex.flipY = false // gltf uv origin is top-left
+screenTex.flipY = false // gltf uv origin is top-left, don't "fix" this
 screenTex.colorSpace = THREE.SRGBColorSpace
 let base = null
 let lcd = null
 let lcdColor = '#ccd6d9'
-let pendingText = null
+let pendingText = null // if they type before the model is done loading
 
 new GLTFLoader().load('./calculator.glb', gltf => {
   gltf.scene.traverse(o => {
@@ -49,11 +49,12 @@ new GLTFLoader().load('./calculator.glb', gltf => {
     o.material.needsUpdate = true
   })
   scene.add(gltf.scene)
+  console.log('calculator loaded')
   if (pendingText) { paint(pendingText); pendingText = null }
 })
 
-// measure the lcd's exact quad from the texture pixels: the pale screen is
-// the only cool-tinted (blue > red) bright region in this area of the atlas
+// find the lcd quad by scanning the atlas for the pale blue-ish patch.
+// x0/y0/w/h below came from staring at the texture in an image editor.
 function measureLcd() {
   const x0 = 100, y0 = 800, w = 950, h = 400
   const d = ctx.getImageData(x0, y0, w, h).data
@@ -85,6 +86,7 @@ function measureLcd() {
   }
 }
 
+// TODO: break long words instead of shrinking the font forever
 function wrap(text, width) {
   const out = []
   let cur = ''
@@ -102,10 +104,10 @@ function wrap(text, width) {
 }
 
 function paint(text) {
-  if (!base || !lcd) { pendingText = text; return }
+  if (!base || !lcd) { pendingText = text; return } // hold that thought
   ctx.setTransform(1, 0, 0, 1, 0, 0)
   ctx.drawImage(base, 0, 0)
-  // map our rectangle onto the measured lcd quad
+  // squish our rectangle onto the measured quad
   const { lt, rt, lb, sw, sh } = lcd
   ctx.setTransform(
     (rt[0] - lt[0]) / sw, (rt[1] - lt[1]) / sw,
@@ -134,7 +136,7 @@ ask.addEventListener('keydown', async event => {
   const question = ask.value.trim()
   if (!question) return
   ask.value = ''
-  paint('...')
+  paint('...') // waiting on groq
   try {
     const response = await fetch('/api/chat', {
       method: 'POST',
@@ -154,6 +156,7 @@ addEventListener('resize', () => {
   renderer.setSize(innerWidth, innerHeight)
 })
 
+// yeah, the size is in css too. css stretches it, this keeps the buffer sharp.
 renderer.setAnimationLoop(() => {
   controls.update()
   renderer.render(scene, camera)

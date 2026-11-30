@@ -6,6 +6,7 @@ body {
   font-family: monospace;
 }
 
+/* the js does this too. css stretches the element, js keeps the pixels sharp. */
 #view, #view canvas {
   width: 100%;
   height: 100%;

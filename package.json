@@ -2,8 +2,19 @@
   "name": "horrorahhai",
   "version": "1.0.0",
   "private": true,
+  "description": "A haunted calculator that answers questions on its own LCD screen",
+  "keywords": [
+    "calculator",
+    "threejs",
+    "groq",
+    "halloween"
+  ],
+  "license": "MIT",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node --test",
+    "check:sync": "node scripts/check-sync.js"
   },
   "engines": {
     "node": ">=20.12.0"

@@ -4,7 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>calculator</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
+  <!-- stuck on 0.166.1, a later version messed with the uv flip on me -->
   <script type="importmap">
     {
       "imports": {
@@ -15,9 +17,8 @@
   </script>
 </head>
 <body>
-  <!-- the calculator model is ready-made ("Calculator" by Poly by Google,
-       CC-BY 3.0, poly.pizza/m/0yU6BDQRVYw). horror.js only paints answers
-       into its lcd texture, so the screen is part of the model itself. -->
+  <!-- model: "Calculator" by Poly by Google, CC-BY 3.0,
+       poly.pizza/m/0yU6BDQRVYw. not mine, i just draw on its screen. -->
   <div id="view"></div>
 
   <input id="ask" type="text" maxlength="500" autocomplete="off" spellcheck="false"

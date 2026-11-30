@@ -2,6 +2,7 @@ const http = require('node:http')
 const { readFile } = require('node:fs/promises')
 const { existsSync } = require('node:fs')
 const { SYSTEM } = require('./persona.js')
+const { tidyAnswer } = require('./lib/answer.js')
 
 if (existsSync('.env')) process.loadEnvFile()
 
@@ -18,7 +19,14 @@ function send(response, status, value, type = 'application/json') {
 }
 
 const server = http.createServer(async (request, response) => {
-  if (request.url === '/api/chat' && request.method === 'POST') {
+  if (request.url === '/api/chat') {
+    // someone will definitely try a GET here. be polite about it.
+    if (request.method !== 'POST') {
+      response.setHeader('Allow', 'POST')
+      send(response, 405, { error: 'Use POST for this one' })
+      return
+    }
+
     let body = ''
     request.on('data', part => body += part)
 
@@ -28,7 +36,7 @@ const server = http.createServer(async (request, response) => {
       try {
         message = JSON.parse(body).message
       } catch {
-        send(response, 400, { error: 'Invalid JSON' })
+        send(response, 400, { error: 'That was not JSON' })
         return
       }
 
@@ -62,7 +70,7 @@ const server = http.createServer(async (request, response) => {
         const result = await groq.json()
         const answer = result.choices?.[0]?.message?.content
         send(response, groq.ok ? 200 : 502,
-          groq.ok ? { message: answer || 'No answer' } : { error: 'Groq request failed' })
+          groq.ok ? { message: tidyAnswer(answer || '...') } : { error: 'Groq request failed' })
       } catch {
         send(response, 502, { error: 'Could not reach Groq' })
       }
@@ -75,6 +83,7 @@ const server = http.createServer(async (request, response) => {
     'index.html': 'text/html',
     'horror.js': 'text/javascript',
     'styles.css': 'text/css',
+    'favicon.svg': 'image/svg+xml',
     'calculator.glb': 'model/gltf-binary'
   }
   if (!types[file]) {
@@ -91,5 +100,5 @@ const server = http.createServer(async (request, response) => {
 })
 
 server.listen(port, '0.0.0.0', () => {
-  console.log(`Server listening on port ${port}`)
+  console.log(`big teach is awake on port ${port}`)
 })
