@@ -5,11 +5,11 @@ Now it's just a calculator on a dark desk that answers questions on its own scre
 
 ## Live demo
 
-[View the live project](https://horrorahhai-cbtf1v9rt-asamarth875-1981s-projects.vercel.app/)
+[View the live project](https://horrorahhai-chi.vercel.app/)
 
 ## How it works
 
-- The calculator object is **ready-made, not my code and not AI code**: the model
+- The calculator object is **ready-made, not my code **: the model
   "Calculator" by Poly by Google (CC-BY 3.0), loaded with three.js' standard GLTFLoader.
 - The answer is painted **into the model's own LCD texture**. On load, `horror.js`
   measures the exact screen quad from the texture pixels (the pale, cool-tinted region),
@@ -18,8 +18,7 @@ Now it's just a calculator on a dark desk that answers questions on its own scre
   aligned at every angle — no HTML overlay floating on top.
 - It does not move on its own. You drag it; that's the only motion (OrbitControls, no auto-rotate).
 - One input box at the bottom. Type, press Enter, the answer prints on the LCD.
-- `api/chat.js` (Vercel) and `server.js` (local) forward the question to Groq with the
-  system prompt in `persona.js`, which keeps "big teach" in character.
+
 
 ## Run locally
 
@@ -28,13 +27,6 @@ npm start
 ```
 
 Needs a `.env` with `GROQ_API_KEY` (and optionally `GROQ_MODEL`). Node >= 20.12.
-
-## Deploy on Vercel
-
-1. Import the GitHub repository into Vercel.
-2. Add `GROQ_API_KEY` under Project Settings > Environment Variables.
-3. Optionally add `GROQ_MODEL`.
-4. Redeploy. Root files are served statically; `api/chat.js` is the function.
 
 ## Known quirks
 
@@ -50,14 +42,16 @@ Needs a `.env` with `GROQ_API_KEY` (and optionally `GROQ_MODEL`). Node >= 20.12.
 - Calculator model: [Poly by Google](https://poly.pizza/m/0yU6BDQRVYw), CC-BY 3.0.
 - 3D loading/controls: [three.js](https://threejs.org/) (standard GLTFLoader + OrbitControls).
 - Answers: [Groq](https://groq.com/).
-- ASCII background art (v1): made with help from [Jassi](https://jassi.jassi.dev/).
 
 ## A.I 
-yes, I used AI for hiding my API and some parts of Three.js, but it was not one-prompt generation. It took me time. AI guided me through these things, not AI made it. It told me what I should write, how I should make it, and mainly how to hide the API. 
+yes, I used AI and something like knowing how to hide my API and some things, a little bit in HTML and a lot in Three.js. It was before, when I made the calculator by the AI and myself.
 
+Now I changed the Three.js, which was mostly AI-made, into the Three.js I picked up from the web because it looked better. It was not AI-made and not slop, and that's what AI helped me with. I'm currently a new coder, so that's why I used AI. Any other asset is not made by AI. 
 
-But I have made a lot more changes in it, as in the project I made in BobabashXdelhi was just calculator. While this, my project features ASIIC background and flickering lights, and the most important thing: the API is hidden. and also he threejs is more better 
+## Photos 
+<img width="2240" height="1090" alt="Screenshot 2026-12-01 000124" src="https://github.com/user-attachments/assets/e1d0eed1-4599-4ede-afb6-3afd79241f0b" /> 
+<img width="1830" height="964" alt="Screenshot 2026-12-01 000133" src="https://github.com/user-attachments/assets/e70e278d-afbb-4621-855b-4499d85c51da" /> 
+<img width="2240" height="1082" alt="Screenshot 2026-12-01 000157" src="https://github.com/user-attachments/assets/816b8c11-4450-4a31-b46e-b76e4e0a8363" />
 
-Update (v2): the ASCII background and flickering lights were later removed, and the hand-built
-Three.js calculator was replaced with a ready-made model whose LCD texture carries the answers.
-The API key still lives only in server-side environment variables, never in the repo.
+BYEEEEEEE>3
+
