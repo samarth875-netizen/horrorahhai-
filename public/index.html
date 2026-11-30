@@ -1,18 +1,28 @@
-<html>
-  <head>
-     <script type="importmap">
-  {
-    "imports": {
-      "three": "https://unpkg.com/three@0.166.1/build/three.module.js"
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>calculator</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.166.1/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.166.1/examples/jsm/"
+      }
     }
-  }
   </script>
 </head>
-  <body style="margin:0">
-     <div id="calc" style="width:100vw;height:100vh"></div>
-     <script type="module">
-       import { mount } from './horror.js'
-      mount('calc')
-     </script>
-  </body>
+<body>
+  <!-- the calculator model is ready-made ("Calculator" by Poly by Google,
+       CC-BY 3.0, poly.pizza/m/0yU6BDQRVYw). horror.js only paints answers
+       into its lcd texture, so the screen is part of the model itself. -->
+  <div id="view"></div>
+
+  <input id="ask" type="text" maxlength="500" autocomplete="off" spellcheck="false"
+         placeholder="ask anything, press enter" aria-label="your question">
+
+  <script type="module" src="./horror.js"></script>
+</body>
 </html>
