@@ -1,6 +1,7 @@
 const http = require('node:http')
 const { readFile } = require('node:fs/promises')
 const { existsSync } = require('node:fs')
+const { SYSTEM } = require('./persona.js')
 
 if (existsSync('.env')) process.loadEnvFile()
 
@@ -35,6 +36,10 @@ const server = http.createServer(async (request, response) => {
         send(response, 400, { error: message ? 'API key missing' : 'Message missing' })
         return
       }
+      if (message.length > 500) {
+        send(response, 400, { error: 'Question too long' })
+        return
+      }
 
       try {
         const groq = await fetch('https://api.groq.com/openai/v1/chat/completions', {
@@ -45,7 +50,12 @@ const server = http.createServer(async (request, response) => {
           },
           body: JSON.stringify({
             model: process.env.GROQ_MODEL || 'openai/gpt-oss-120b',
-            messages: [{ role: 'user', content: message }]
+            messages: [
+              { role: 'system', content: SYSTEM },
+              { role: 'user', content: message.trim() }
+            ],
+            temperature: 0.8,
+            max_tokens: 300
           })
         })
 
@@ -61,19 +71,20 @@ const server = http.createServer(async (request, response) => {
   }
 
   const file = request.url === '/' ? 'index.html' : request.url.slice(1).split('?')[0]
-  if (!['index.html', 'horror.js', 'ascii-background.txt'].includes(file)) {
+  const types = {
+    'index.html': 'text/html',
+    'horror.js': 'text/javascript',
+    'styles.css': 'text/css',
+    'calculator.glb': 'model/gltf-binary'
+  }
+  if (!types[file]) {
     send(response, 404, 'Not found', 'text/plain')
     return
   }
 
   try {
     const value = await readFile(`public/${file}`)
-    const type = file.endsWith('.js')
-      ? 'text/javascript'
-      : file.endsWith('.txt')
-        ? 'text/plain'
-        : 'text/html'
-    send(response, 200, value, type)
+    send(response, 200, value, types[file])
   } catch {
     send(response, 404, 'Not found', 'text/plain')
   }

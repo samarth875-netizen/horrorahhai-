@@ -1,3 +1,5 @@
+const { SYSTEM } = require('../persona.js')
+
 module.exports = async function handler(request, response) {
   if (request.method !== 'POST') {
     response.setHeader('Allow', 'POST')
@@ -10,8 +12,11 @@ module.exports = async function handler(request, response) {
   }
 
   const message = request.body?.message
-  if (!message) {
+  if (typeof message !== 'string' || !message.trim()) {
     return response.status(400).json({ error: 'Message missing' })
+  }
+  if (message.length > 500) {
+    return response.status(400).json({ error: 'Question too long' })
   }
 
   try {
@@ -23,7 +28,12 @@ module.exports = async function handler(request, response) {
       },
       body: JSON.stringify({
         model: process.env.GROQ_MODEL || 'openai/gpt-oss-120b',
-        messages: [{ role: 'user', content: message }]
+        messages: [
+          { role: 'system', content: SYSTEM },
+          { role: 'user', content: message.trim() }
+        ],
+        temperature: 0.8,
+        max_tokens: 300
       })
     })
 
